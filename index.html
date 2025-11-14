@@ -1,0 +1,73 @@
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.29.0"
+  }
+}
+</script>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>TumaXpress</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'primary': '#F97316',
+              'primary-hover': '#EA580C',
+              'primary-light': '#FFEDD5',
+              'primary-text': '#7C2D12',
+              'secondary': '#475569',
+              'secondary-dark': '#1E293B',
+              'secondary-hover': '#334155',
+              'accent': '#3B82F6',
+              'accent-hover': '#2563EB',
+              'accent-light': '#EFF6FF',
+              'accent-text': '#1E40AF',
+              'success': '#10B981',
+              'success-light': '#ECFDF5',
+              'success-text': '#047857',
+              'warning': '#F59E0B',
+              'warning-light': '#FFFBEB',
+              'warning-text': '#B45309',
+              'error': '#EF4444',
+              'error-light': '#FEF2F2',
+              'error-text': '#B91C1C',
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              display: ['Lexend', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+      body {
+        font-family: 'Inter', sans-serif;
+        background-color: #FFFFFF; /* Pure White */
+      }
+      .glass-text {
+          background: linear-gradient(135deg, #F97316 0%, #EA580C 50%, #C2410C 100%);
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          background-clip: text;
+          text-fill-color: transparent;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="index.tsx"></script>
+  </body>
+</html>
