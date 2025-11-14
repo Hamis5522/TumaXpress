@@ -1,3 +1,4 @@
+
 import React, { useState, useCallback } from 'react';
 import { Shipment, PersonDetails, PackageDetails, ShipmentStatus, PackageSize, AnalyzedPackageDetails, Urgency, DeliveryType, Address } from '../types';
 import { analyzePackageDetails } from '../services/geminiService';
@@ -255,7 +256,6 @@ const ShipmentForm: React.FC<ShipmentFormProps> = ({ onInitiatePayment, towns, d
             {isAnalyzing ? <><Loader /> Analyzing...</> : "Analyze Package & Get Price"}
           </button>
         </div>
-        {error && <p className="text-error text-sm mt-3 font-medium">{error}</p>}
 
         {analyzedDetails && (
           <div className="mt-6 p-4 bg-primary-light border border-primary/20 rounded-lg space-y-3 animate-fade-in">
@@ -279,7 +279,16 @@ const ShipmentForm: React.FC<ShipmentFormProps> = ({ onInitiatePayment, towns, d
         )}
       </div>
 
-      <div className="mt-8">
+      {error && (
+        <div className="p-4 bg-error-light border border-error/30 rounded-lg flex items-center space-x-3 animate-fade-in">
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-error-text flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <p className="text-error-text text-sm font-semibold">{error}</p>
+        </div>
+      )}
+
+      <div>
         <button type="submit" disabled={!analyzedDetails || isAnalyzing} className="w-full py-4 bg-primary text-white text-lg font-bold rounded-xl hover:bg-primary-hover disabled:bg-slate-400 transition-all duration-300 shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-primary/50">
           Proceed to Payment
         </button>
