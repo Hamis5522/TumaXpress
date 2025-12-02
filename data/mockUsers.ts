@@ -1,3 +1,4 @@
+
 import { User, UserRole, Country } from '../types';
 
 export const MOCK_USERS: User[] = [
@@ -52,26 +53,6 @@ export const MOCK_USERS: User[] = [
         assignedTown: 'Jinja',
         isVerified: true,
         country: Country.UGANDA,
-    },
-    {
-        id: 'user-driver-01',
-        email: 'john@driver.app',
-        password: 'password123',
-        name: 'John Mukasa', // Matches DRV-001 in mockDrivers
-        phone: '0772123456',
-        role: UserRole.DRIVER,
-        isVerified: true,
-        country: Country.UGANDA,
-    },
-    {
-        id: 'user-driver-02',
-        email: 'aisha@driver.app',
-        password: 'password123',
-        name: 'Aisha Nakato', // Matches DRV-002 in mockDrivers
-        phone: '0755987654',
-        role: UserRole.DRIVER,
-        isVerified: true,
-        country: Country.KENYA,
     },
     {
         id: 'user-sender-01',

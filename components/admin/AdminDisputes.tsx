@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Shipment, ShipmentStatus, User, UserRole } from '../../types';
 
@@ -46,8 +47,8 @@ const AdminDisputes: React.FC<AdminDisputesProps> = ({ shipments, onResolve, cur
                                     <td className="py-3 px-4 text-slate-500">{shipment.createdAt.toLocaleDateString()}</td>
                                     <td className="py-3 px-4">
                                         <div className="flex items-center space-x-2">
-                                            <button onClick={() => onResolve(shipment.trackingId, 'SENDER')} className="px-2 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover">Resolve for Sender (Refund)</button>
-                                            <button onClick={() => onResolve(shipment.trackingId, 'DRIVER')} className="px-2 py-1 text-xs bg-success text-white rounded hover:bg-success/90">Resolve for Driver (Release)</button>
+                                            <button onClick={() => onResolve(shipment.trackingId, 'SENDER')} className="px-2 py-1 text-xs bg-accent text-white rounded hover:bg-accent-hover">Refund Sender</button>
+                                            <button onClick={() => onResolve(shipment.trackingId, 'DRIVER')} className="px-2 py-1 text-xs bg-success text-white rounded hover:bg-success/90">Resolve for Platform</button>
                                         </div>
                                     </td>
                                 </tr>

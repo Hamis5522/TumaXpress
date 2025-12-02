@@ -1,26 +1,30 @@
+
 import React from 'react';
 import { Shipment, ShipmentStatus, PaymentStatus } from '../types';
+import { PLATFORM_COMMISSION_RATE } from '../constants';
 
 interface DriverWalletProps {
   shipments: Shipment[];
 }
 
 const DriverWallet: React.FC<DriverWalletProps> = ({ shipments }) => {
-  const isPending = (s: Shipment) => [ShipmentStatus.ACCEPTED_BY_DRIVER, ShipmentStatus.IN_TRANSIT, ShipmentStatus.READY_FOR_PICKUP].includes(s.status);
+  const driverPayoutRate = 1 - PLATFORM_COMMISSION_RATE;
+
+  const isPending = (s: Shipment) => [ShipmentStatus.PROCESSING, ShipmentStatus.IN_TRANSIT, ShipmentStatus.READY_FOR_PICKUP].includes(s.status);
   const isAvailable = (s: Shipment) => s.status === ShipmentStatus.DELIVERED && s.paymentStatus !== PaymentStatus.DISPUTED;
   const isHeld = (s: Shipment) => s.paymentStatus === PaymentStatus.DISPUTED;
 
   const pendingBalance = shipments
     .filter(isPending)
-    .reduce((sum, s) => sum + s.packageDetails.price, 0);
+    .reduce((sum, s) => sum + (s.packageDetails.price * driverPayoutRate), 0);
 
   const availableBalance = shipments
     .filter(isAvailable)
-    .reduce((sum, s) => sum + s.packageDetails.price, 0);
+    .reduce((sum, s) => sum + (s.packageDetails.price * driverPayoutRate), 0);
 
   const heldBalance = shipments
     .filter(isHeld)
-    .reduce((sum, s) => sum + s.packageDetails.price, 0);
+    .reduce((sum, s) => sum + (s.packageDetails.price * driverPayoutRate), 0);
     
   const now = new Date();
   const currentMonth = now.getMonth();
@@ -35,11 +39,11 @@ const DriverWallet: React.FC<DriverWalletProps> = ({ shipments }) => {
         const shipmentDate = new Date(s.createdAt);
         return shipmentDate.getMonth() === currentMonth && shipmentDate.getFullYear() === currentYear;
     })
-    .reduce((sum, s) => sum + s.packageDetails.price, 0);
+    .reduce((sum, s) => sum + (s.packageDetails.price * driverPayoutRate), 0);
 
   const yearlyEarnings = earnedShipments
     .filter(s => new Date(s.createdAt).getFullYear() === currentYear)
-    .reduce((sum, s) => sum + s.packageDetails.price, 0);
+    .reduce((sum, s) => sum + (s.packageDetails.price * driverPayoutRate), 0);
   
   const handlePayout = () => {
     alert(`Payout requested for UGX ${availableBalance.toLocaleString()}. Funds will be sent to your registered Mobile Money account within 24 hours.`);

@@ -1,4 +1,4 @@
-import { Country } from '../types';
+import { Country, ServicePoint } from '../types';
 
 export interface PaymentMethod {
     id: string;
@@ -13,6 +13,7 @@ export const COUNTRY_DATA: Record<Country, {
     coords: Record<string, { x: number; y: number }>;
     currency: string;
     paymentMethods: PaymentMethod[];
+    servicePoints: ServicePoint[];
 }> = {
     [Country.UGANDA]: {
         towns: [ 'Arua', 'Busia', 'Busolwe', 'Entebbe', 'Fort Portal', 'Gulu', 'Hoima', 'Iganga', 'Jinja', 'Kabale', 'Kampala', 'Kasese', 'Kisoro', 'Kumi', 'Lira', 'Masaka', 'Mayuge', 'Mbale', 'Mbarara', 'Pallisa', 'Soroti', 'Tororo' ],
@@ -47,8 +48,13 @@ export const COUNTRY_DATA: Record<Country, {
         },
         currency: 'UGX',
         paymentMethods: [
-            { id: 'momo_ug', name: 'MTN Mobile Money', iconUrl: 'https://www.pngitem.com/pimgs/m/145-1453202_send-mobile-money-now-mtn-mobile-money-ghana.png' },
-            { id: 'airtel_ug', name: 'Airtel Money', iconUrl: 'https://brandlogos.net/wp-content/uploads/2022/08/airtel_money-logo_brandlogos.net_al4el.png' },
+            { id: 'momo_ug', name: 'MTN Mobile Money', iconUrl: 'https://www.mtn.co.za/wp-content/uploads/2021/08/MoMo-logo_2021_Yellow-with-blue.png' },
+            { id: 'airtel_ug', name: 'Airtel Money', iconUrl: 'https://www.airtel.africa/assets/images/airtel-money-logo-new-1.png' },
+        ],
+        servicePoints: [
+            { id: 'sp-ug-1', country: Country.UGANDA, town: 'Kampala', name: 'TumaXpress Kampala Central', address: '14 Kampala Road, City Center', phone: '0700111222' },
+            { id: 'sp-ug-2', country: Country.UGANDA, town: 'Kampala', name: 'TumaXpress Nakawa', address: '8 Jinja Road, Nakawa', phone: '0700111333' },
+            { id: 'sp-ug-3', country: Country.UGANDA, town: 'Jinja', name: 'TumaXpress Jinja Town', address: '2 Main Street, Jinja', phone: '0700222111' },
         ],
     },
     [Country.KENYA]: {
@@ -72,8 +78,9 @@ export const COUNTRY_DATA: Record<Country, {
         currency: 'KES',
         paymentMethods: [
             { id: 'mpesa_ke', name: 'M-Pesa', iconUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/M-PESA_LOGO-01.svg/1200px-M-PESA_LOGO-01.svg.png' },
-            { id: 'airtel_ke', name: 'Airtel Money', iconUrl: 'https://brandlogos.net/wp-content/uploads/2022/08/airtel_money-logo_brandlogos.net_al4el.png' },
+            { id: 'airtel_ke', name: 'Airtel Money', iconUrl: 'https://www.airtel.africa/assets/images/airtel-money-logo-new-1.png' },
         ],
+        servicePoints: [],
     },
     [Country.TANZANIA]: {
         towns: [ 'Dar es Salaam', 'Mwanza', 'Arusha', 'Dodoma', 'Mbeya', 'Morogoro', 'Tanga', 'Zanzibar City', 'Kigoma', 'Tabora', 'Songea', 'Iringa' ],
@@ -98,8 +105,9 @@ export const COUNTRY_DATA: Record<Country, {
         paymentMethods: [
             { id: 'mpesa_tz', name: 'M-Pesa', iconUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/M-PESA_LOGO-01.svg/1200px-M-PESA_LOGO-01.svg.png' },
             { id: 'tigo_pesa_tz', name: 'Tigo Pesa', iconUrl: 'https://web.tigo.co.tz/sites/default/files/2022-07/tigo-pesa-logo.png' },
-            { id: 'airtel_tz', name: 'Airtel Money', iconUrl: 'https://brandlogos.net/wp-content/uploads/2022/08/airtel_money-logo_brandlogos.net_al4el.png' },
+            { id: 'airtel_tz', name: 'Airtel Money', iconUrl: 'https://www.airtel.africa/assets/images/airtel-money-logo-new-1.png' },
         ],
+        servicePoints: [],
     },
     [Country.RWANDA]: {
         towns: [ 'Kigali', 'Butare', 'Gisenyi', 'Ruhengeri', 'Gitarama', 'Cyangugu' ],
@@ -116,9 +124,10 @@ export const COUNTRY_DATA: Record<Country, {
         },
         currency: 'RWF',
         paymentMethods: [
-            { id: 'momo_rw', name: 'MTN Mobile Money', iconUrl: 'https://www.pngitem.com/pimgs/m/145-1453202_send-mobile-money-now-mtn-mobile-money-ghana.png' },
-            { id: 'airtel_rw', name: 'Airtel Money', iconUrl: 'https://brandlogos.net/wp-content/uploads/2022/08/airtel_money-logo_brandlogos.net_al4el.png' },
+            { id: 'momo_rw', name: 'MTN Mobile Money', iconUrl: 'https://www.mtn.co.za/wp-content/uploads/2021/08/MoMo-logo_2021_Yellow-with-blue.png' },
+            { id: 'airtel_rw', name: 'Airtel Money', iconUrl: 'https://www.airtel.africa/assets/images/airtel-money-logo-new-1.png' },
         ],
+        servicePoints: [],
     },
     [Country.DRC]: {
         towns: [ 'Kinshasa', 'Lubumbashi', 'Goma', 'Bukavu', 'Kisangani', 'Mbuji-Mayi', 'Matadi', 'Likasi' ],
@@ -138,9 +147,10 @@ export const COUNTRY_DATA: Record<Country, {
         currency: 'CDF',
         paymentMethods: [
             { id: 'mpesa_drc', name: 'M-Pesa', iconUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/M-PESA_LOGO-01.svg/1200px-M-PESA_LOGO-01.svg.png' },
-            { id: 'orange_drc', name: 'Orange Money' },
-            { id: 'airtel_drc', name: 'Airtel Money', iconUrl: 'https://brandlogos.net/wp-content/uploads/2022/08/airtel_money-logo_brandlogos.net_al4el.png' },
+            { id: 'orange_drc', name: 'Orange Money', iconUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Orange_Money_logo_2.svg/1200px-Orange_Money_logo_2.svg.png' },
+            { id: 'airtel_drc', name: 'Airtel Money', iconUrl: 'https://www.airtel.africa/assets/images/airtel-money-logo-new-1.png' },
         ],
+        servicePoints: [],
     },
     [Country.ETHIOPIA]: {
         towns: [ 'Addis Ababa', 'Dire Dawa', 'Gondar', 'Mekelle', 'Hawassa', 'Bahir Dar', 'Jimma' ],
@@ -158,8 +168,9 @@ export const COUNTRY_DATA: Record<Country, {
         },
         currency: 'ETB',
         paymentMethods: [
-            { id: 'telebirr_et', name: 'Telebirr' },
+            { id: 'telebirr_et', name: 'Telebirr', iconUrl: 'https://telebirr.com/assets/img/telebirr-logo.png' },
         ],
+        servicePoints: [],
     },
     [Country.SOMALIA]: {
         towns: [ 'Mogadishu', 'Hargeisa', 'Kismayo', 'Bosaso', 'Galkayo' ],
@@ -177,9 +188,10 @@ export const COUNTRY_DATA: Record<Country, {
         },
         currency: 'SOS',
         paymentMethods: [
-            { id: 'evcplus_so', name: 'EVCPlus' },
-            { id: 'zaad_so', name: 'Zaad' },
+            { id: 'evcplus_so', name: 'EVCPlus', iconUrl: 'https://das.hormuud.com/uploads/1691500095_EVC-PLUS-LOGO.png' },
+            { id: 'zaad_so', name: 'Zaad', iconUrl: 'https://telesom.com/zaad/assets/images/zaad-logo-191x82.png' },
         ],
+        servicePoints: [],
     },
     [Country.SOUTH_SUDAN]: {
         towns: [ 'Juba', 'Wau', 'Malakal', 'Bor', 'Yambio' ],
@@ -196,8 +208,9 @@ export const COUNTRY_DATA: Record<Country, {
         },
         currency: 'SSP',
         paymentMethods: [
-            { id: 'mgurush_ss', name: 'm-GURUSH' },
+            { id: 'mgurush_ss', name: 'm-GURUSH', iconUrl: 'https://mgurush.com/wp-content/uploads/2021/04/m-gurush-logo.png' },
         ],
+        servicePoints: [],
     },
     [Country.BURUNDI]: {
         towns: [ 'Bujumbura', 'Gitega', 'Ngozi', 'Muyinga' ],
@@ -214,9 +227,10 @@ export const COUNTRY_DATA: Record<Country, {
         },
         currency: 'BIF',
         paymentMethods: [
-            { id: 'ecocash_bi', name: 'EcoCash' },
-            { id: 'lumicash_bi', name: 'LumiCash' },
+            { id: 'ecocash_bi', name: 'EcoCash', iconUrl: 'https://www.econet.bi/assets/images/ecocash-logo.png' },
+            { id: 'lumicash_bi', name: 'LumiCash', iconUrl: 'https://www.lumitel.bi/images/lumicash.png' },
         ],
+        servicePoints: [],
     },
     [Country.NIGERIA]: {
         towns: [ 'Lagos', 'Abuja', 'Kano', 'Ibadan', 'Port Harcourt', 'Kaduna', 'Benin City' ],
@@ -235,9 +249,10 @@ export const COUNTRY_DATA: Record<Country, {
         },
         currency: 'NGN',
         paymentMethods: [
-            { id: 'opay_ng', name: 'OPay' },
-            { id: 'paga_ng', name: 'Paga' },
+            { id: 'opay_ng', name: 'OPay', iconUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/OPay_logo.svg/1200px-OPay_logo.svg.png' },
+            { id: 'paga_ng', name: 'Paga', iconUrl: 'https://upload.wikimedia.org/wikipedia/en/thumb/8/8c/Paga_logo.svg/1200px-Paga_logo.svg.png' },
         ],
+        servicePoints: [],
     },
     [Country.GHANA]: {
         towns: [ 'Accra', 'Kumasi', 'Tamale', 'Takoradi', 'Cape Coast' ],
@@ -254,9 +269,10 @@ export const COUNTRY_DATA: Record<Country, {
         },
         currency: 'GHS',
         paymentMethods: [
-            { id: 'momo_gh', name: 'MTN Mobile Money', iconUrl: 'https://www.pngitem.com/pimgs/m/145-1453202_send-mobile-money-now-mtn-mobile-money-ghana.png' },
-            { id: 'vodafone_gh', name: 'Vodafone Cash' },
-            { id: 'airteltigo_gh', name: 'AirtelTigo Money' },
+            { id: 'momo_gh', name: 'MTN Mobile Money', iconUrl: 'https://www.mtn.co.za/wp-content/uploads/2021/08/MoMo-logo_2021_Yellow-with-blue.png' },
+            { id: 'vodafone_gh', name: 'Vodafone Cash', iconUrl: 'https://www.vodafone.com.gh/wp-content/uploads/2021/07/Vodafone-Cash-New-Logo-01.png' },
+            { id: 'airteltigo_gh', name: 'AirtelTigo Money', iconUrl: 'https://upload.wikimedia.org/wikipedia/commons/4/4b/AirtelTigo_Money_Logo.png' },
         ],
+        servicePoints: [],
     }
 };

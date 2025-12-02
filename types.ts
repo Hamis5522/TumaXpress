@@ -1,3 +1,4 @@
+
 export enum View {
   HOME = 'HOME',
   SEND = 'SEND',
@@ -5,12 +6,18 @@ export enum View {
   TRACK = 'TRACK',
   PAYMENT = 'PAYMENT',
   CONFIRMATION = 'CONFIRMATION',
-  DRIVER_DASHBOARD = 'DRIVER_DASHBOARD',
   ADMIN_DASHBOARD = 'ADMIN_DASHBOARD',
   LOGIN = 'LOGIN',
   REGISTER = 'REGISTER',
   SHIPMENTS_TO_ME = 'SHIPMENTS_TO_ME',
   SHIPMENTS_FROM_ME = 'SHIPMENTS_FROM_ME',
+  FRAUD_AWARENESS = 'FRAUD_AWARENESS',
+  LEGAL_NOTICE = 'LEGAL_NOTICE',
+  EULA = 'EULA',
+  PRIVACY_STATEMENT = 'PRIVACY_STATEMENT',
+  DISPUTE_RESOLUTION = 'DISPUTE_RESOLUTION',
+  HELP_CENTER = 'HELP_CENTER',
+  LEGAL_HUB = 'LEGAL_HUB',
 }
 
 export enum AdminPage {
@@ -18,11 +25,12 @@ export enum AdminPage {
   ANALYTICS = 'Analytics',
   SHIPMENTS = 'Shipments',
   SHIPMENT_HISTORY = 'Shipment History',
-  DRIVERS = 'Drivers',
   USERS = 'Users',
   PAYMENTS = 'Payments & Settlements',
   DISPUTES = 'Disputes',
+  LOST_AND_FOUND = 'Lost & Found',
   ROUTES_MAP = 'Routes Heatmap',
+  LOCATIONS = 'Locations',
   LOGS = 'Logs',
 }
 
@@ -32,15 +40,26 @@ export enum PackageSize {
   LARGE = 'large',
 }
 
+export enum PackageCategory {
+    DOCUMENT = 'Document',
+    ELECTRONICS = 'Electronics',
+    CLOTHES = 'Clothes',
+    FOOD_PERISHABLES = 'Food/Perishables',
+    FRAGILE_ITEMS = 'Fragile Items',
+    HEAVY_ITEMS = 'Heavy Items',
+    BULKY_CARGO = 'Bulky Cargo',
+}
+
 export enum ShipmentStatus {
   AWAITING_DROPOFF = 'Awaiting Drop-off',
-  ACCEPTED_BY_DRIVER = 'Accepted by Driver',
+  PROCESSING = 'Processing',
   IN_TRANSIT = 'In Transit',
   READY_FOR_PICKUP = 'Ready for Pickup',
   DELIVERED = 'Delivered',
   DISPUTE_RAISED = 'Dispute Raised',
   DISPUTE_RESOLVED = 'Dispute Resolved',
   CANCELED = 'Canceled',
+  LOST = 'Lost',
 }
 
 export enum Urgency {
@@ -72,7 +91,7 @@ export interface PackageDetails {
   description: string;
   size: PackageSize;
   isFragile: boolean;
-  category: string;
+  category: PackageCategory;
   packagingSuggestion: string;
   price: number;
 }
@@ -113,41 +132,6 @@ export interface AnalyzedPackageDetails {
   packagingSuggestion: string;
 }
 
-export interface Vehicle {
-  id: string;
-  driverName: string;
-  vehicleType: VehicleType;
-  origin: string;
-  destination: string;
-  intermediateStops: string[];
-  departureTime: Date;
-  availableSpace: number; // Represents capacity, e.g., using a numeric value for size
-  reliabilityScore: number; // A score from 0 to 100
-}
-
-export interface RouteMatch {
-  vehicle: Vehicle;
-  score: number; // A score from 0-100 indicating match quality
-  eta: string; // Estimated time of arrival
-}
-
-export enum DriverStatus {
-    PENDING = 'Pending Verification',
-    VERIFIED = 'Verified',
-    SUSPENDED = 'Suspended'
-}
-
-export interface Driver {
-    id: string;
-    name: string;
-    phone: string;
-    vehicleType: VehicleType;
-    licensePlate: string;
-    status: DriverStatus;
-    createdAt: Date;
-    country: Country;
-}
-
 export enum LogType {
     INFO = 'INFO',
     WARN = 'WARN',
@@ -170,6 +154,26 @@ export enum UserRole {
     SUPER_ADMIN = 'Super Admin',
 }
 
+export enum DriverStatus {
+    PENDING = 'Pending',
+    VERIFIED = 'Verified',
+    SUSPENDED = 'Suspended',
+    PENDING_SUSPENSION = 'Pending Suspension'
+}
+
+export interface Driver {
+    id: string;
+    name: string;
+    phone: string;
+    vehicleType: VehicleType;
+    licensePlate: string;
+    status: DriverStatus;
+    createdAt: Date;
+    country: Country;
+    idPhotoUrl?: string;
+    driverPhotoUrl?: string;
+}
+
 export enum Country {
     UGANDA = 'Uganda',
     KENYA = 'Kenya',
@@ -184,6 +188,14 @@ export enum Country {
     GHANA = 'Ghana',
 }
 
+export enum Language {
+    ENGLISH = 'en',
+    SWAHILI = 'sw',
+    LUGANDA = 'lg',
+    FRENCH = 'fr',
+}
+
+
 export interface User {
     id: string;
     email: string;
@@ -194,4 +206,54 @@ export interface User {
     isVerified: boolean;
     assignedTown?: string;
     country: Country;
+    preferredLanguage?: Language;
+}
+
+export interface ServicePoint {
+    id: string;
+    town: string;
+    name: string;
+    address: string;
+    phone: string;
+    country: Country;
+}
+
+// --- Lost and Found System Types ---
+
+export enum LostReportStatus {
+    OPEN = 'Open',
+    ITEM_FOUND = 'Item Found',
+    CLOSED = 'Closed', // Case resolved without finding item
+}
+
+export enum FoundReportStatus {
+    UNCLAIMED = 'Unclaimed',
+    CLAIMED = 'Claimed',
+    DISPOSED = 'Disposed',
+}
+
+export interface LostItemReport {
+    id: string;
+    shipment: Shipment;
+    reportedById: string;
+    reportedAt: Date;
+    lastKnownLocation: string;
+    status: LostReportStatus;
+}
+
+export interface FoundItemReport {
+    id: string;
+    foundById: string; // Admin ID
+    foundAtLocation: string; // Town/Service Point name
+    foundAt: Date;
+    description: string;
+    photoUrl: string; // base64
+    status: FoundReportStatus;
+    linkedLostReportId?: string;
+}
+
+export interface MatchResult {
+    foundItemId: string;
+    confidenceScore: number;
+    reasoning: string;
 }

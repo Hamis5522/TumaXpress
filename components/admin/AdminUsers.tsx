@@ -1,6 +1,4 @@
 
-
-
 import React, { useState, useMemo, useEffect } from 'react';
 import { User, UserRole, Country } from '../../types';
 import { COUNTRY_DATA } from '../../data/countryData';
@@ -27,6 +25,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ users, onCreateUser, onUpdateUs
     const [countryFilter, setCountryFilter] = useState<Country | 'ALL'>('ALL');
 
     // State for the new user being created
+    // Country Admins can only create Support Agents for their assigned country.
     const [newUserRole, setNewUserRole] = useState<UserRole>(isSuperAdmin ? UserRole.ADMIN : UserRole.SUPPORT_AGENT);
     const [newUserCountry, setNewUserCountry] = useState<Country>(currentUser.country);
     
@@ -82,9 +81,16 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ users, onCreateUser, onUpdateUs
     
     const getButtonText = () => {
         if (showForm) return 'Cancel';
-        if (isSuperAdmin) return '+ New User';
-        return '+ New Support Agent';
+        return '+ New User';
     }
+    
+    const availableRolesForCreation = isSuperAdmin
+        ? [UserRole.ADMIN, UserRole.SUPPORT_AGENT]
+        : [UserRole.SUPPORT_AGENT];
+
+    const availableRolesForFilter = isSuperAdmin 
+        ? Object.values(UserRole) 
+        : [UserRole.SENDER, UserRole.DRIVER, UserRole.SUPPORT_AGENT];
 
 
     return (
@@ -119,15 +125,16 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ users, onCreateUser, onUpdateUs
                         <input type="password" value={newUserPassword} onChange={e => setNewUserPassword(e.target.value)} required className="w-full px-3 py-2 border rounded-md" />
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {isSuperAdmin && (
-                             <div>
-                                <label className="block text-sm font-medium text-slate-600 mb-1">Role</label>
-                                <select value={newUserRole} onChange={e => setNewUserRole(e.target.value as UserRole)} className="w-full px-3 py-2 border rounded-md bg-white">
-                                    <option value={UserRole.ADMIN}>Admin</option>
-                                    <option value={UserRole.SUPPORT_AGENT}>Support Agent</option>
-                                </select>
-                            </div>
-                        )}
+                        <div>
+                            <label className="block text-sm font-medium text-slate-600 mb-1">Role</label>
+                            {isSuperAdmin ? (
+                               <select value={newUserRole} onChange={e => setNewUserRole(e.target.value as UserRole)} className="w-full px-3 py-2 border rounded-md bg-white">
+                                   {availableRolesForCreation.map(role => <option key={role} value={role}>{role}</option>)}
+                               </select>
+                            ) : (
+                                <p className="w-full px-3 py-2 border rounded-md bg-orange-100 text-slate-500">{UserRole.SUPPORT_AGENT}</p>
+                            )}
+                       </div>
                         <div>
                             <label className="block text-sm font-medium text-slate-600 mb-1">Country</label>
                             {isSuperAdmin ? (
@@ -159,7 +166,7 @@ const AdminUsers: React.FC<AdminUsersProps> = ({ users, onCreateUser, onUpdateUs
                     className="w-full md:w-1/2 px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-primary bg-white"
                 >
                     <option value="ALL">All Roles</option>
-                    {Object.values(UserRole).map(r => <option key={r} value={r}>{r}</option>)}
+                    {availableRolesForFilter.map(r => <option key={r} value={r}>{r}</option>)}
                 </select>
                 {isSuperAdmin && (
                     <select

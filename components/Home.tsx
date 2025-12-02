@@ -1,7 +1,7 @@
-
 import React from 'react';
 import { View, User, Shipment } from '../types';
 import Tracking from './Tracking';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface HomeProps {
   shipments: Shipment[];
@@ -21,6 +21,7 @@ interface ActionCardProps {
 }
 
 const ActionCard: React.FC<ActionCardProps> = ({ onClick, href, icon, title, isNew }) => {
+  const { t } = useLanguage();
   const commonClasses = "bg-white p-3 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 flex items-center space-x-3 group h-full text-left w-full";
   
   const content = (
@@ -31,7 +32,7 @@ const ActionCard: React.FC<ActionCardProps> = ({ onClick, href, icon, title, isN
       <div className="flex-grow flex items-center space-x-2">
           <h3 className="text-sm font-bold text-slate-800">{title}</h3>
           {isNew && (
-            <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">NEW</span>
+            <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse">{t('common.new')}</span>
           )}
       </div>
        <div className="flex-shrink-0 text-slate-400 group-hover:text-primary transition-colors">
@@ -76,21 +77,9 @@ const CreateIcon = () => (
     </div>
 );
 
-const CallIcon = () => (
-    <div className="relative h-7 w-7 flex items-center justify-center">
-        {/* 3D Box */}
-        <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-current" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
-        </svg>
-        {/* Phone Icon */}
-        <svg xmlns="http://www.w3.org/2000/svg" className="absolute h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-        </svg>
-    </div>
-);
-
-
 const Home: React.FC<HomeProps> = ({ shipments, onRaiseDispute, setView, currentUser, distances }) => {
+  const { t } = useLanguage();
+  
   const handleActionClick = (view: View) => {
     if (currentUser) {
       setView(view);
@@ -102,6 +91,26 @@ const Home: React.FC<HomeProps> = ({ shipments, onRaiseDispute, setView, current
   const handleGuestActionClick = (view: View) => {
       setView(view);
   };
+  
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    let greetingKey = '';
+    if (hour < 12) {
+      greetingKey = 'home.greetingMorning';
+    } else if (hour < 18) {
+      greetingKey = 'home.greetingAfternoon';
+    } else {
+      greetingKey = 'home.greetingEvening';
+    }
+    const nameToShow = currentUser ? currentUser.name.split(' ')[0] : t('common.guest');
+    
+    return {
+      text: t(greetingKey),
+      name: nameToShow,
+    };
+  };
+  
+  const greeting = getGreeting();
 
   return (
     <div className="home-hero-background">
@@ -111,38 +120,29 @@ const Home: React.FC<HomeProps> = ({ shipments, onRaiseDispute, setView, current
           {/* Hero Section */}
           <div className="text-center py-6 md:py-8 animate-fade-in">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-slate-800 leading-tight">
-              {currentUser ? (
-                <>Welcome back, <span className="glass-text">{currentUser.name.split(' ')[0]}</span></>
-              ) : (
-                <>Hello, <span className="glass-text">Guest</span></>
-              )}
+              {greeting.text}<span className="glass-text">{greeting.name}</span>
             </h1>
           </div>
 
           {/* Tracking Section */}
-          <div className="bg-[#343434]/50 backdrop-blur-md border border-white/20 p-6 sm:p-8 rounded-xl shadow-lg animate-fade-in-up">
-            <h2 className="text-lg text-center font-bold text-white mb-6 max-w-xs mx-auto">{currentUser ? 'Or Track Another Shipment' : 'Track Your TumaXpress Package'}</h2>
+          <div className="bg-primary-light p-6 sm:p-8 rounded-xl shadow-lg animate-fade-in-up">
+            <h2 className="text-lg text-center font-bold text-primary-text mb-6 max-w-xs mx-auto">{currentUser ? t('home.orTrackAnother') : t('home.trackShipment')}</h2>
             <Tracking shipments={shipments} onRaiseDispute={onRaiseDispute} distances={distances} currentUser={currentUser} />
           </div>
 
           {/* Actions Section */}
           <div className="bg-white/60 backdrop-blur-md border border-white/30 p-6 sm:p-8 rounded-xl shadow-lg animate-fade-in-up" style={{ animationDelay: '0.2s' }}>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto">
               <ActionCard
                 icon={<QuoteIcon />}
-                title="Get a Quote"
+                title={t('home.getQuote')}
                 onClick={() => handleGuestActionClick(View.QUOTE)}
               />
               <ActionCard
                 icon={<CreateIcon />}
-                title="Create Delivery"
+                title={t('home.createDelivery')}
                 onClick={() => handleActionClick(View.SEND)}
                 isNew
-              />
-              <ActionCard
-                icon={<CallIcon />}
-                title="Call for Booking"
-                href="tel:+256772123456"
               />
             </div>
           </div>

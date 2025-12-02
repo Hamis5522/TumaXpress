@@ -1,5 +1,7 @@
+
 import React, { useState } from 'react';
-import { User, UserRole, Country } from '../types';
+import { User, UserRole, Country, Language } from '../types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface RegisterProps {
     onRegister: (user: Omit<User, 'id' | 'isVerified'>) => void;
@@ -18,74 +20,94 @@ const Select: React.FC<React.SelectHTMLAttributes<HTMLSelectElement>> = (props) 
 const MOCK_VERIFICATION_CODE = '123456';
 
 const Register: React.FC<RegisterProps> = ({ onRegister, onNavigateLogin, initialCountry }) => {
+    const { t, language: currentLang } = useLanguage();
+    
     const [step, setStep] = useState<'details' | 'verify'>('details');
+    // Common fields
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
     const [password, setPassword] = useState('');
-    const [role, setRole] = useState<UserRole>(UserRole.SENDER);
     const [country, setCountry] = useState<Country>(initialCountry);
+    const [preferredLanguage, setPreferredLanguage] = useState<Language>(currentLang);
+    
+    // Verification
     const [verificationCode, setVerificationCode] = useState('');
     const [error, setError] = useState('');
 
     const handleDetailsSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        setError('');
         if (!name || !email || !password || !phone) {
-            setError('Please fill in all fields.');
+            setError('Please fill in all required fields.');
             return;
         }
-        setError('');
+        
         // In a real app, this would trigger an email to be sent.
         // Here, we just move to the next step.
         setStep('verify');
     };
     
-    const handleVerificationSubmit = (e: React.FormEvent) => {
+    const handleVerificationSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (verificationCode === MOCK_VERIFICATION_CODE) {
-             onRegister({ name, email, password, role, country, phone });
-        } else {
+        setError('');
+        if (verificationCode !== MOCK_VERIFICATION_CODE) {
             setError('Invalid verification code. Please try again.');
+            return;
         }
+
+        const registrationData: Omit<User, 'id' | 'isVerified'> = { 
+            name, 
+            email, 
+            password, 
+            role: UserRole.SENDER, // Default to Sender, drivers removed
+            country, 
+            phone, 
+            preferredLanguage 
+        };
+        
+        onRegister(registrationData);
     };
 
 
     const renderDetailsForm = () => (
         <form onSubmit={handleDetailsSubmit} className="space-y-4">
             <div>
-                <label className="block text-sm font-semibold text-slate-600 mb-2">Full Name</label>
+                <label className="block text-sm font-semibold text-slate-600 mb-2">{t('register.fullName')}</label>
                 <Input type="text" value={name} onChange={(e) => setName(e.target.value)} required placeholder="John Doe" />
             </div>
              <div>
-                <label className="block text-sm font-semibold text-slate-600 mb-2">Email Address</label>
+                <label className="block text-sm font-semibold text-slate-600 mb-2">{t('register.emailAddress')}</label>
                 <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="you@example.com" />
             </div>
              <div>
-                <label className="block text-sm font-semibold text-slate-600 mb-2">Phone Number</label>
+                <label className="block text-sm font-semibold text-slate-600 mb-2">{t('register.phoneNumber')}</label>
                 <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="07XXXXXXXX" />
             </div>
              <div>
-                <label className="block text-sm font-semibold text-slate-600 mb-2">Password</label>
+                <label className="block text-sm font-semibold text-slate-600 mb-2">{t('register.password')}</label>
                 <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="••••••••" />
             </div>
              <div className="grid grid-cols-2 gap-4">
-                 <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-2">I am a...</label>
-                    <Select value={role} onChange={e => setRole(e.target.value as UserRole)}>
-                        <option value={UserRole.SENDER}>Sender</option>
-                        <option value={UserRole.DRIVER}>Driver</option>
-                    </Select>
-                </div>
                 <div>
-                    <label className="block text-sm font-semibold text-slate-600 mb-2">Country</label>
+                    <label className="block text-sm font-semibold text-slate-600 mb-2">{t('register.country')}</label>
                     <Select value={country} onChange={e => setCountry(e.target.value as Country)}>
                         {Object.values(Country).map(c => <option key={c} value={c}>{c}</option>)}
                     </Select>
                 </div>
+                 <div>
+                    <label className="block text-sm font-semibold text-slate-600 mb-2">{t('register.preferredLanguage')}</label>
+                    <Select value={preferredLanguage} onChange={e => setPreferredLanguage(e.target.value as Language)}>
+                        <option value={Language.ENGLISH}>English</option>
+                        <option value={Language.SWAHILI}>Kiswahili</option>
+                        <option value={Language.LUGANDA}>Luganda</option>
+                    </Select>
+                </div>
              </div>
-            {error && <p className="text-error text-sm font-medium">{error}</p>}
+
+            {error && <p className="text-error-text bg-error-light p-3 rounded-md text-sm font-medium">{error}</p>}
             <button type="submit" className="w-full py-3 bg-primary text-white text-lg font-bold rounded-xl hover:bg-primary-hover transition-all duration-300 shadow-lg">
-                Continue
+                {t('register.continue')}
             </button>
         </form>
     );
@@ -98,7 +120,7 @@ const Register: React.FC<RegisterProps> = ({ onRegister, onNavigateLogin, initia
                 <Input type="text" value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} required placeholder="e.g., 123456" />
                 <p className="text-xs text-slate-500 mt-1">Hint: The code is <span className="font-bold">123456</span>.</p>
             </div>
-            {error && <p className="text-error text-sm font-medium">{error}</p>}
+            {error && <p className="text-error-text bg-error-light p-3 rounded-md text-sm font-medium">{error}</p>}
             <button type="submit" className="w-full py-3 bg-primary text-white text-lg font-bold rounded-xl hover:bg-primary-hover transition-all duration-300 shadow-lg">
                 Verify & Create Account
             </button>
@@ -110,10 +132,10 @@ const Register: React.FC<RegisterProps> = ({ onRegister, onNavigateLogin, initia
             <div className="max-w-md w-full bg-white/60 backdrop-blur-md border border-white/30 p-8 rounded-xl shadow-lg animate-fade-in">
                 <div className="text-center mb-8">
                     <h2 className="text-3xl font-bold text-slate-800">
-                        {step === 'details' ? 'Create an Account' : 'Verify Your Email'}
+                        {step === 'details' ? t('register.createAccount') : t('register.verifyEmail')}
                     </h2>
                     <p className="text-slate-600 mt-2">
-                        {step === 'details' ? 'Join TumaXpress today!' : 'One last step.'}
+                        {step === 'details' ? t('register.joinToday') : t('register.oneLastStep')}
                     </p>
                 </div>
                 
@@ -121,9 +143,9 @@ const Register: React.FC<RegisterProps> = ({ onRegister, onNavigateLogin, initia
 
                  <div className="text-center mt-6">
                     <p className="text-sm text-slate-600">
-                        Already have an account?{' '}
+                        {t('register.alreadyHaveAccount')}
                         <button onClick={onNavigateLogin} className="font-semibold text-primary hover:underline">
-                            Sign In
+                            {t('register.signInHere')}
                         </button>
                     </p>
                 </div>

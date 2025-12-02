@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Shipment, ShipmentStatus, PaymentStatus, VehicleType, User, UserRole } from '../../types';
+import { Shipment, ShipmentStatus, PaymentStatus, VehicleType, User, UserRole, PackageCategory } from '../../types';
 import { exportToCsv } from '../../services/csvService';
 
 interface AdminShipmentsProps {
@@ -13,6 +13,7 @@ const AdminShipments: React.FC<AdminShipmentsProps> = ({ shipments, currentUser,
     const [statusFilter, setStatusFilter] = useState<ShipmentStatus | 'ALL'>('ALL');
     const [paymentStatusFilter, setPaymentStatusFilter] = useState<PaymentStatus | 'ALL'>('ALL');
     const [vehicleTypeFilter, setVehicleTypeFilter] = useState<VehicleType | 'ALL'>('ALL');
+    const [categoryFilter, setCategoryFilter] = useState<PackageCategory | 'ALL'>('ALL');
 
     const filteredShipments = useMemo(() => {
         const isSupportAgent = currentUser.role === UserRole.SUPPORT_AGENT;
@@ -34,14 +35,13 @@ const AdminShipments: React.FC<AdminShipmentsProps> = ({ shipments, currentUser,
                 s.destination.toLowerCase().includes(term);
 
             const matchesStatus = statusFilter === 'ALL' || s.status === statusFilter;
-            
             const matchesPaymentStatus = paymentStatusFilter === 'ALL' || s.paymentStatus === paymentStatusFilter;
-
             const matchesVehicleType = vehicleTypeFilter === 'ALL' || s.vehicleType === vehicleTypeFilter;
+            const matchesCategory = categoryFilter === 'ALL' || s.packageDetails.category === categoryFilter;
 
-            return matchesSearch && matchesStatus && matchesPaymentStatus && matchesVehicleType;
+            return matchesSearch && matchesStatus && matchesPaymentStatus && matchesVehicleType && matchesCategory;
         });
-    }, [shipments, searchTerm, statusFilter, paymentStatusFilter, vehicleTypeFilter, currentUser]);
+    }, [shipments, searchTerm, statusFilter, paymentStatusFilter, vehicleTypeFilter, categoryFilter, currentUser]);
     
     const handleExport = () => {
         const dataToExport = filteredShipments.map(s => ({
@@ -57,6 +57,7 @@ const AdminShipments: React.FC<AdminShipmentsProps> = ({ shipments, currentUser,
             senderPhone: s.sender.phone,
             receiverName: s.receiver.name,
             receiverPhone: s.receiver.phone,
+            packageCategory: s.packageDetails.category,
             packageDescription: s.packageDetails.description,
             packageSize: s.packageDetails.size,
             isFragile: s.packageDetails.isFragile,
@@ -98,7 +99,7 @@ const AdminShipments: React.FC<AdminShipmentsProps> = ({ shipments, currentUser,
     return (
         <div className="bg-white p-6 rounded-lg shadow-sm border">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 w-full">
                     <input
                         type="text"
                         placeholder="Search by ID, Name, Route..."
@@ -129,6 +130,14 @@ const AdminShipments: React.FC<AdminShipmentsProps> = ({ shipments, currentUser,
                     >
                         <option value="ALL">All Vehicle Types</option>
                         {Object.values(VehicleType).map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                    <select
+                        value={categoryFilter}
+                        onChange={e => setCategoryFilter(e.target.value as PackageCategory | 'ALL')}
+                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-primary"
+                    >
+                        <option value="ALL">All Categories</option>
+                        {Object.values(PackageCategory).map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                 </div>
                  <button 

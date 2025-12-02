@@ -1,10 +1,10 @@
+
 import React, { useMemo } from 'react';
-import { Shipment, Driver, User, Country, ShipmentStatus, PaymentStatus, UserRole } from '../../types';
+import { Shipment, User, Country, ShipmentStatus, PaymentStatus, UserRole } from '../../types';
 import { COUNTRY_DATA } from '../../data/countryData';
 
 interface AdminAnalyticsProps {
     shipments: Shipment[];
-    drivers: Driver[];
     users: User[];
     countryData: typeof COUNTRY_DATA;
 }
@@ -55,24 +55,22 @@ const StatusDistributionChart: React.FC<{ data: Record<string, number>; total: n
         [ShipmentStatus.DISPUTE_RAISED]: 'bg-warning',
         [ShipmentStatus.IN_TRANSIT]: 'bg-accent',
         [ShipmentStatus.AWAITING_DROPOFF]: 'bg-orange-400',
-        [ShipmentStatus.ACCEPTED_BY_DRIVER]: 'bg-blue-400',
+        [ShipmentStatus.PROCESSING]: 'bg-blue-400',
         [ShipmentStatus.READY_FOR_PICKUP]: 'bg-indigo-400',
         [ShipmentStatus.DISPUTE_RESOLVED]: 'bg-slate-500',
         [ShipmentStatus.CANCELED]: 'bg-slate-400',
+        [ShipmentStatus.LOST]: 'bg-error',
     };
 
-    // FIX: Sort numeric values correctly by casting them to Number, preventing type errors.
     const sortedData = Object.entries(data).sort((a, b) => Number(b[1]) - Number(a[1]));
 
     return (
         <div className="space-y-4">
             <div className="w-full bg-slate-200 rounded-full h-8 flex overflow-hidden">
                 {sortedData.map(([status, count]) => (
-                    // FIX: Explicitly cast `count` to Number for calculations to prevent type errors.
                     <div
                         key={status}
                         className={`${statusColors[status as ShipmentStatus] || 'bg-slate-300'}`}
-                        // FIX: Handle division by zero.
                         style={{ width: `${total > 0 ? (Number(count) / total) * 100 : 0}%` }}
                         title={`${status}: ${count} (${total > 0 ? ((Number(count) / total) * 100).toFixed(1) : '0.0'}%)`}
                     />
@@ -92,7 +90,7 @@ const StatusDistributionChart: React.FC<{ data: Record<string, number>; total: n
 };
 
 
-const AdminAnalytics: React.FC<AdminAnalyticsProps> = ({ shipments, drivers, users, countryData }) => {
+const AdminAnalytics: React.FC<AdminAnalyticsProps> = ({ shipments, users, countryData }) => {
     
     const analyticsData = useMemo(() => {
         const shipmentsByCountry = shipments.reduce((acc, s) => {
@@ -122,10 +120,6 @@ const AdminAnalytics: React.FC<AdminAnalyticsProps> = ({ shipments, drivers, use
             return acc;
         }, {} as Record<ShipmentStatus, number>);
         
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        const newDrivers = drivers.filter(d => new Date(d.createdAt) > thirtyDaysAgo).length;
-        
         const totalSenders = users.filter(u => u.role === UserRole.SENDER).length;
 
         return {
@@ -133,23 +127,19 @@ const AdminAnalytics: React.FC<AdminAnalyticsProps> = ({ shipments, drivers, use
             revenueByCountry,
             avgDeliveryTimeHours,
             statusDistribution,
-            newDriversLast30Days: newDrivers,
             totalSenders,
             totalShipments: shipments.length,
         };
-    }, [shipments, drivers, users]);
+    }, [shipments, users]);
 
     const barChartData = Object.entries(analyticsData.shipmentsByCountry)
         .map(([label, value]) => ({ label, value }))
-        // FIX: Explicitly cast `value` to Number to ensure correct numeric sorting.
         .sort((a,b) => Number(b.value) - Number(a.value));
     
     const revenueChartData = Object.entries(analyticsData.revenueByCountry)
         .map(([label, value]) => ({ label, value }))
-        // FIX: Explicitly cast `value` to Number to ensure correct numeric sorting.
         .sort((a,b) => Number(b.value) - Number(a.value));
 
-    // FIX: Calculate dispute rate safely, avoiding division by zero.
     const disputeRate = analyticsData.totalShipments > 0
         ? ((analyticsData.statusDistribution[ShipmentStatus.DISPUTE_RAISED] || 0) / analyticsData.totalShipments * 100)
         : 0;
@@ -161,11 +151,6 @@ const AdminAnalytics: React.FC<AdminAnalyticsProps> = ({ shipments, drivers, use
                     title="Avg. Delivery Time" 
                     value={`${analyticsData.avgDeliveryTimeHours.toFixed(1)} hrs`}
                     icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
-                />
-                 <StatCard 
-                    title="New Drivers (30d)" 
-                    value={analyticsData.newDriversLast30Days}
-                    icon={<svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" /></svg>}
                 />
                  <StatCard 
                     title="Total Senders" 

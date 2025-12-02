@@ -1,5 +1,6 @@
 import React from 'react';
 import { Shipment } from '../types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface ConfirmationModalProps {
   shipment: Shipment;
@@ -7,6 +8,8 @@ interface ConfirmationModalProps {
 }
 
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({ shipment, onClose }) => {
+  const { t } = useLanguage();
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-30 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <div className="bg-white/80 backdrop-blur-lg border border-white/40 rounded-2xl shadow-2xl max-w-md w-full p-8 relative transform transition-all animate-fade-in-up">
@@ -22,23 +25,23 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({ shipment, onClose
               <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-2xl font-bold text-slate-800">Shipment Created!</h2>
-          <p className="text-slate-600 mt-2">Your parcel is ready for the next step.</p>
+          <h2 className="text-2xl font-bold text-slate-800">{t('confirmation.title')}</h2>
+          <p className="text-slate-600 mt-2">{t('confirmation.subtitle')}</p>
         </div>
 
         <div className="mt-8 space-y-4">
             <div className="bg-white/70 p-4 rounded-lg border-2 border-dashed border-slate-300 text-center">
-                <p className="text-sm font-semibold text-slate-500 uppercase">Tracking ID</p>
+                <p className="text-sm font-semibold text-slate-500 uppercase">{t('confirmation.trackingId')}</p>
                 <p className="text-2xl font-bold text-primary tracking-widest font-mono">{shipment.trackingId}</p>
             </div>
             <div className="bg-white/70 p-4 rounded-lg border-2 border-dashed border-slate-300 text-center">
-                <p className="text-sm font-semibold text-slate-500 uppercase">Receiver's Pickup Code</p>
+                <p className="text-sm font-semibold text-slate-500 uppercase">{t('confirmation.pickupCode')}</p>
                 <p className="text-4xl font-extrabold text-slate-800 tracking-wider">{shipment.pickupCode}</p>
             </div>
         </div>
 
         <div className="mt-6 text-center">
-          <p className="text-xs text-slate-500">Please share the tracking ID with the receiver. They will need the pickup code to collect the parcel.</p>
+          <p className="text-xs text-slate-500">{t('confirmation.shareInstruction')}</p>
         </div>
 
         <div className="mt-8">
@@ -46,7 +49,7 @@ const ConfirmationModal: React.FC<ConfirmationModalProps> = ({ shipment, onClose
                 onClick={onClose}
                 className="w-full py-3 bg-primary text-white font-bold rounded-xl hover:bg-primary-hover transition-all duration-300 shadow-lg"
             >
-                Done
+                {t('common.done')}
             </button>
         </div>
       </div>

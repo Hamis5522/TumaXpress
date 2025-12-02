@@ -1,5 +1,7 @@
+
 import React, { useState } from 'react';
 import { User } from '../types';
+import { useLanguage } from '../contexts/LanguageContext';
 
 interface LoginProps {
     onLogin: (email: string, password: string, rememberMe: boolean) => void;
@@ -7,6 +9,7 @@ interface LoginProps {
 }
 
 const Login: React.FC<LoginProps> = ({ onLogin, onNavigateRegister }) => {
+    const { t } = useLanguage();
     const [email, setEmail] = useState<string>('');
     const [password, setPassword] = useState<string>('');
     const [rememberMe, setRememberMe] = useState<boolean>(false);
@@ -23,13 +26,15 @@ const Login: React.FC<LoginProps> = ({ onLogin, onNavigateRegister }) => {
                      <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-primary mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                     </svg>
-                    <h1 className="font-display text-4xl font-extrabold glass-text mt-2">TumaXpress</h1>
-                    <p className="text-slate-600 mt-2">Please sign in to continue</p>
+                    <h1 className="font-display text-4xl font-extrabold mt-2 tracking-tight">
+                        <span className="text-slate-800">Tuma</span><span className="text-primary">Xpress</span>
+                    </h1>
+                    <p className="text-slate-600 mt-2">{t('login.title')}</p>
                 </div>
 
                 <form onSubmit={handleLogin} className="space-y-4">
                     <div>
-                        <label htmlFor="email" className="block text-sm font-semibold text-slate-600 mb-2">Email Address</label>
+                        <label htmlFor="email" className="block text-sm font-semibold text-slate-600 mb-2">{t('login.emailLabel')}</label>
                         <input
                             id="email"
                             type="email"
@@ -42,7 +47,7 @@ const Login: React.FC<LoginProps> = ({ onLogin, onNavigateRegister }) => {
                          <p className="text-xs text-slate-500 mt-1">Hint: Try 'super@tumaxpress.app', 'admin@tumaxpress.app', 'john@driver.app', or 'emma@sender.app' (pw: password123).</p>
                     </div>
                     <div>
-                        <label htmlFor="password" className="block text-sm font-semibold text-slate-600 mb-2">Password</label>
+                        <label htmlFor="password" className="block text-sm font-semibold text-slate-600 mb-2">{t('login.passwordLabel')}</label>
                         <input
                             id="password"
                             type="password"
@@ -64,21 +69,21 @@ const Login: React.FC<LoginProps> = ({ onLogin, onNavigateRegister }) => {
                                 className="h-4 w-4 text-primary focus:ring-primary border-slate-300 rounded"
                             />
                             <label htmlFor="remember-me" className="ml-2 block text-sm text-slate-700">
-                                Remember me
+                                {t('login.rememberMe')}
                             </label>
                         </div>
                     </div>
 
                     <button type="submit" className="w-full py-3 bg-primary text-white text-lg font-bold rounded-xl hover:bg-primary-hover transition-all duration-300 shadow-lg">
-                        Sign In
+                        {t('login.signInButton')}
                     </button>
                 </form>
 
                 <div className="text-center mt-6">
                     <p className="text-sm text-slate-600">
-                        Don't have an account?{' '}
+                        {t('login.noAccount')}
                         <button onClick={onNavigateRegister} className="font-semibold text-primary hover:underline">
-                            Register here
+                            {t('login.registerHere')}
                         </button>
                     </p>
                 </div>

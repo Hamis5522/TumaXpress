@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Shipment, ShipmentStatus, PaymentStatus, User, UserRole } from '../../types';
+import { Shipment, ShipmentStatus, PaymentStatus, User, UserRole, PackageCategory } from '../../types';
 import { exportToCsv } from '../../services/csvService';
 
 interface AdminShipmentHistoryProps {
@@ -10,6 +10,7 @@ interface AdminShipmentHistoryProps {
 const AdminShipmentHistory: React.FC<AdminShipmentHistoryProps> = ({ shipments, currentUser }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState<ShipmentStatus | 'ALL'>('ALL');
+    const [categoryFilter, setCategoryFilter] = useState<PackageCategory | 'ALL'>('ALL');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
 
@@ -33,6 +34,7 @@ const AdminShipmentHistory: React.FC<AdminShipmentHistoryProps> = ({ shipments, 
                 s.destination.toLowerCase().includes(term);
 
             const matchesStatus = statusFilter === 'ALL' || s.status === statusFilter;
+            const matchesCategory = categoryFilter === 'ALL' || s.packageDetails.category === categoryFilter;
             
             const matchesDate = (() => {
                 if (!startDate && !endDate) return true;
@@ -52,9 +54,9 @@ const AdminShipmentHistory: React.FC<AdminShipmentHistoryProps> = ({ shipments, 
                 return true;
             })();
 
-            return matchesSearch && matchesStatus && matchesDate;
+            return matchesSearch && matchesStatus && matchesCategory && matchesDate;
         });
-    }, [shipments, searchTerm, statusFilter, startDate, endDate, currentUser]);
+    }, [shipments, searchTerm, statusFilter, categoryFilter, startDate, endDate, currentUser]);
     
     const handleExport = () => {
         const dataToExport = filteredShipments.map(s => ({
@@ -70,6 +72,7 @@ const AdminShipmentHistory: React.FC<AdminShipmentHistoryProps> = ({ shipments, 
             senderPhone: s.sender.phone,
             receiverName: s.receiver.name,
             receiverPhone: s.receiver.phone,
+            packageCategory: s.packageDetails.category,
             packageDescription: s.packageDetails.description,
             packageSize: s.packageDetails.size,
             isFragile: s.packageDetails.isFragile,
@@ -111,7 +114,7 @@ const AdminShipmentHistory: React.FC<AdminShipmentHistoryProps> = ({ shipments, 
     return (
         <div className="bg-white p-6 rounded-lg shadow-sm border">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4">
-                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 w-full">
                     <input
                         type="text"
                         placeholder="Search..."
@@ -126,6 +129,14 @@ const AdminShipmentHistory: React.FC<AdminShipmentHistoryProps> = ({ shipments, 
                     >
                         <option value="ALL">All Statuses</option>
                         {Object.values(ShipmentStatus).map(s => <option key={s} value={s}>{s}</option>)}
+                    </select>
+                    <select
+                        value={categoryFilter}
+                        onChange={e => setCategoryFilter(e.target.value as PackageCategory | 'ALL')}
+                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-primary"
+                    >
+                        <option value="ALL">All Categories</option>
+                        {Object.values(PackageCategory).map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                     <input
                         type="date"

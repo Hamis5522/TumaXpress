@@ -1,8 +1,9 @@
 {
-  "name": "Copy of TumaXpress",
+  "name": "TumaXpress_V1",
   "description": "A web application for sending parcels and cargo using Uganda's existing taxi and bus network. The app uses AI to analyze package details, estimate pricing, and provide packaging suggestions.",
   "displayMode": "edge-to-edge",
   "requestFramePermissions": [
-    "geolocation"
+    "geolocation",
+    "camera"
   ]
 }

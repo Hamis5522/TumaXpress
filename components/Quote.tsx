@@ -1,5 +1,6 @@
-import React, { useState, useCallback } from 'react';
-import { View, PackageSize, AnalyzedPackageDetails, Urgency, DeliveryType, Address } from '../types';
+import React, { useState, useCallback, useEffect } from 'react';
+// FIX: Import 'PackageDetails' type.
+import { View, PackageSize, AnalyzedPackageDetails, Urgency, DeliveryType, PackageCategory, PackageDetails } from '../types';
 import { analyzePackageDetails } from '../services/geminiService';
 import Loader from './Loader';
 
@@ -34,7 +35,7 @@ const PRICING = {
     },
     FRAGILE_SURCHARGE: 2500,
     HOME_DELIVERY_SURCHARGE: 7000,
-    EXPRESS_MULTIPLIER: 1.5,
+    EXPRESS_MULTIPLIER: 1.5, // Multiplier for base and distance fees for express service
 };
 
 const Quote: React.FC<QuoteProps> = ({ setView, towns, distances }) => {
@@ -45,6 +46,7 @@ const Quote: React.FC<QuoteProps> = ({ setView, towns, distances }) => {
   const [deliveryType, setDeliveryType] = useState<DeliveryType>(DeliveryType.SERVICE_POINT);
   
   const [analyzedDetails, setAnalyzedDetails] = useState<AnalyzedPackageDetails | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<PackageCategory | ''>('');
   const [price, setPrice] = useState<number>(0);
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,26 +54,42 @@ const Quote: React.FC<QuoteProps> = ({ setView, towns, distances }) => {
   const handleDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setPackageDescription(e.target.value);
     setAnalyzedDetails(null);
+    setSelectedCategory('');
     setPrice(0);
     setError(null);
   };
 
-  const calculatePrice = useCallback((details: AnalyzedPackageDetails): number => {
-    let total = PRICING.BASE_FEE;
+  const calculatePrice = useCallback((details: Omit<PackageDetails, 'description' | 'packagingSuggestion' | 'price' | 'category'>): number => {
+    const isExpress = urgency === Urgency.EXPRESS;
+    const multiplier = isExpress ? PRICING.EXPRESS_MULTIPLIER : 1;
+
     const distance = distances[origin]?.[destination] || distances[destination]?.[origin] || PRICING.DEFAULT_DISTANCE_KM;
-    total += distance * PRICING.PRICE_PER_KM;
+    let total = (PRICING.BASE_FEE + (distance * PRICING.PRICE_PER_KM)) * multiplier;
     total += PRICING.SIZE_SURCHARGE[details.size] || 0;
+    
     if (details.isFragile) {
         total += PRICING.FRAGILE_SURCHARGE;
     }
     if (deliveryType === DeliveryType.HOME_DELIVERY) {
         total += PRICING.HOME_DELIVERY_SURCHARGE;
     }
-    if (urgency === Urgency.EXPRESS) {
-        total *= PRICING.EXPRESS_MULTIPLIER;
-    }
     return Math.ceil(total / 100) * 100;
   }, [origin, destination, urgency, deliveryType, distances]);
+  
+  useEffect(() => {
+    if (analyzedDetails) {
+      const finalIsFragile = selectedCategory === PackageCategory.FRAGILE_ITEMS || analyzedDetails.isFragile;
+      
+      let finalSize = analyzedDetails.size;
+      if (selectedCategory === PackageCategory.HEAVY_ITEMS || selectedCategory === PackageCategory.BULKY_CARGO) {
+        finalSize = PackageSize.LARGE;
+      }
+
+      const priceDetails = { ...analyzedDetails, isFragile: finalIsFragile, size: finalSize };
+      const newPrice = calculatePrice(priceDetails);
+      setPrice(newPrice);
+    }
+  }, [selectedCategory, analyzedDetails, calculatePrice]);
 
   const handleAnalyzePackage = useCallback(async () => {
     if (!packageDescription.trim()) {
@@ -84,11 +102,12 @@ const Quote: React.FC<QuoteProps> = ({ setView, towns, distances }) => {
     }
     setIsAnalyzing(true);
     setError(null);
+    setSelectedCategory('');
     try {
       const details = await analyzePackageDetails(packageDescription);
       setAnalyzedDetails(details);
-      const calculatedPrice = calculatePrice(details);
-      setPrice(calculatedPrice);
+      const initialPrice = calculatePrice(details);
+      setPrice(initialPrice);
     } catch (e: any) {
       setError(e.message || "Failed to analyze package.");
       setAnalyzedDetails(null);
@@ -97,6 +116,13 @@ const Quote: React.FC<QuoteProps> = ({ setView, towns, distances }) => {
       setIsAnalyzing(false);
     }
   }, [packageDescription, calculatePrice, origin, destination]);
+  
+  const finalSize = analyzedDetails ? (
+      (selectedCategory === PackageCategory.HEAVY_ITEMS || selectedCategory === PackageCategory.BULKY_CARGO)
+      ? PackageSize.LARGE
+      : analyzedDetails.size
+  ) : null;
+  const finalIsFragile = analyzedDetails ? (selectedCategory === PackageCategory.FRAGILE_ITEMS || analyzedDetails.isFragile) : false;
 
   return (
     <form onSubmit={(e) => e.preventDefault()} className="space-y-8">
@@ -158,25 +184,35 @@ const Quote: React.FC<QuoteProps> = ({ setView, towns, distances }) => {
         {error && <p className="text-error text-sm mt-3 font-medium">{error}</p>}
 
         {analyzedDetails && (
-          <div className="mt-6 p-4 bg-primary-light border border-primary/20 rounded-lg space-y-3 animate-fade-in">
-            <h3 className="font-bold text-primary-text">AI Analysis Complete</h3>
-            <p className="text-sm text-slate-700"><strong>Size:</strong> <span className="capitalize bg-white text-primary-text px-2 py-0.5 rounded-full font-semibold">{analyzedDetails.size}</span></p>
-            <p className="text-sm text-slate-700"><strong>Category:</strong> <span className="capitalize">{analyzedDetails.category}</span></p>
-            <p className="text-sm text-slate-700"><strong>Fragile:</strong> {analyzedDetails.isFragile ? 'Yes' : 'No'}</p>
-            <div className="flex items-start text-sm text-slate-700 bg-white/50 p-3 rounded-md">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-warning-text mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24" stroke="currentColor" strokeWidth={2}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <div>
-                    <strong className="block font-semibold">Packaging Tip:</strong>
-                    <span>{analyzedDetails.packagingSuggestion}</span>
-                </div>
+          <div className="mt-6 animate-fade-in space-y-4">
+            <div>
+              <label htmlFor="category" className="block text-sm font-semibold text-slate-600 mb-2">Confirm Package Category</label>
+              <Select id="category" value={selectedCategory} onChange={e => setSelectedCategory(e.target.value as PackageCategory)} required>
+                  <option value="" disabled>-- Select a category --</option>
+                  {Object.values(PackageCategory).map(cat => <option key={cat} value={cat}>{cat}</option>)}
+              </Select>
+              <p className="text-xs text-slate-500 mt-1">Our AI suggested: <span className="font-semibold">{analyzedDetails.category}</span>. Please select the most accurate category.</p>
+            </div>
+
+            <div className="p-4 bg-primary-light border border-primary/20 rounded-lg space-y-3">
+              <h3 className="font-bold text-primary-text">AI Analysis Complete</h3>
+              <p className="text-sm text-slate-700"><strong>Size:</strong> <span className="capitalize bg-white text-primary-text px-2 py-0.5 rounded-full font-semibold">{finalSize || analyzedDetails.size}</span></p>
+              <p className="text-sm text-slate-700"><strong>Fragile:</strong> {finalIsFragile ? 'Yes' : 'No'}</p>
+              <div className="flex items-start text-sm text-slate-700 bg-white/50 p-3 rounded-md">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-warning-text mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24" stroke="currentColor" strokeWidth={2}>
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <div>
+                      <strong className="block font-semibold">Packaging Tip:</strong>
+                      <span>{analyzedDetails.packagingSuggestion}</span>
+                  </div>
+              </div>
             </div>
           </div>
         )}
       </div>
 
-      {analyzedDetails && price > 0 && (
+      {analyzedDetails && price > 0 && selectedCategory && (
         <div className="mt-8 text-center bg-primary-light p-6 rounded-xl animate-fade-in border-2 border-dashed border-primary/40">
           <h3 className="text-lg font-bold text-primary-text">Your Quote is Ready!</h3>
           <p className="text-4xl font-extrabold text-slate-800 my-4">Price: <span className="text-primary">UGX {price.toLocaleString()}</span></p>
